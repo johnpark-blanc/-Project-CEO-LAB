@@ -1,0 +1,6 @@
+# LLM 호출 (1주차~). langchain[mcp]는 4주차 MCP 어댑터(langchain.mcp)와 fastmcp를 함께 설치한다
+openai==3.68.0
+python-dotenv==1.2.4
+langchain[mcp]==1.6.0
+langchain-core==1.9.4
+langchain-openai==1.8.9
