@@ -16,7 +16,7 @@ SYSTEM_PROMPT = (
 
 
 def build_agent(model=None):
-    # TODO(Q4): 도메인 함수를 Tool로 등록하고 ChatOpenAI에 bind_tools로 연결한다.
+    #도메인 함수를 Tool로 등록하고 ChatOpenAI에 bind_tools로 연결한다.
     tools = [tool(DOMAIN_TOOLS[0]),
              tool(DOMAIN_TOOLS[1]),
              tool(DOMAIN_TOOLS[2])
@@ -27,14 +27,14 @@ def build_agent(model=None):
     model_with_tools = model.bind_tools(tools)
     
 
-    # TODO(Q4): MessagesState를 받아 모델을 호출하고 응답 메시지를 반환하는 노드를 작성한다.
+    #MessagesState를 받아 모델을 호출하고 응답 메시지를 반환하는 노드를 작성한다.
     def llm_with_tools(state : MessagesState) :
         messages = [SystemMessage(content=SYSTEM_PROMPT)] + state["messages"]
         response = model_with_tools.invoke(messages)
         return {"messages" : [response]}
 
 
-    # TODO(Q4): 마지막 AI 응답에 tool_calls가 있으면 tools, 없으면 END를 선택한다.
+    #마지막 AI 응답에 tool_calls가 있으면 tools, 없으면 END를 선택한다.
     def should_continue(state : MessagesState) :
         response = state["messages"][-1]
 
@@ -42,7 +42,7 @@ def build_agent(model=None):
             return "tools"
         return END
 
-    # TODO(Q4): START → 모델, 모델 → 도구 또는 END, 도구 → 모델을 연결하고 컴파일한다.
+    #START → 모델, 모델 → 도구 또는 END, 도구 → 모델을 연결하고 컴파일한다.
     builder = StateGraph(MessagesState)
 
     builder.add_node("LLM", llm_with_tools)
