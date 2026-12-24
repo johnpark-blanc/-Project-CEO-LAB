@@ -1,73 +1,44 @@
-# CEO LAB [V1] Tool Agent
+# CEO LAB [V2] RAG Agent
 
-가용 예산을 조회하고 예상 잔액을 계산합니다. 요청한 업무만 등록합니다.
+시장조사에 250만 원을 쓰면 50만 원이 남습니다. 예산 정책에서 사전 검토 기준을 찾습니다.
 
 ## 실습 순서
 
 | 단계 | 과제 | 관련 파일 |
 | --- | --- | --- |
-| Q1 | 실습 환경 설정과 초기 데이터 확인 | requirements.txt, storage.py |
-| Q2 | get_company_budget() : 회사 예산 조회하기 | tools.py |
-| Q3 | calculate_budget() : 예상 잔액 계산하기 | tools.py |
-| Q4 | create_task() : 업무 등록하기 | tools.py |
-| Q5 | LangGraph로 모델과 도구 연결하기 | agent.py, tools.py |
-| Q6 | [V1] 테스트 및 제출 | EVALUATION.md |
+| Q1 | PDF를 페이지별로 나누고 색인 만들기 | rag.py |
+| Q2 | 벡터 검색과 키워드 검색 결과 합치기 | rag.py |
+| Q3 | 질문과 관련성이 높은 청크 고르기 | rag.py |
+| Q4 | 요청에 맞게 도구 선택하기 | agent_v2.py, rag.py |
+| Q5 | 검색 결과와 답변의 근거 확인하기 | agent_v2.py, search_flow.py |
+| Q6 | [V2] 테스트 및 제출 | EVALUATION.md |
 
-## 실습 환경 준비
+## 설치와 실행
 
-VS Code에서 프로젝트 폴더를 열고 최상위 폴더에 `.gitignore`를 만드세요. 가상환경, API 키 파일, 실행 캐시, 개인별 작업 데이터를 Git에서 제외합니다.
+V1 저장소에서 `v2` 브랜치를 만들고 키트 안의 파일을 기존 프로젝트 폴더에 복사하세요. 이전 버전의 `README.md`와 `EVALUATION.md`는 이름을 바꿔 보관하세요.
 
-```gitignore
-.venv/
-.env
-__pycache__/
-data/state.json
-```
-
-Python 3.14 환경에서 PowerShell을 열고 다음 명령을 실행하세요. 수업에서 버전을 고정한 설치 파일을 받았다면 `requirements.txt` 대신 해당 파일을 사용하세요.
+가상환경을 활성화한 뒤 아래 명령으로 패키지를 설치하세요. 기존 `.env`를 그대로 사용하세요. 파일이 없다면 프로젝트 최상위 폴더에 `.env.example`을 복사해 `.env`를 만들고 `OPENAI_API_KEY=` 뒤에 발급받은 키를 입력하세요.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python storage.py
+python -m pip install -r requirements-v2.txt
 ```
 
-### API 키 설정
+문서 검색을 처음 실행할 때 PDF를 읽어 메모리에 Chroma 인덱스를 만들고 CPU용 리랭커(`BAAI/bge-reranker-v2-m3`)를 내려받습니다. 대화와 검증에는 `gpt-6-luna`, 임베딩에는 `text-embedding-3-small`을 사용합니다.
 
-`main.py`와 같은 폴더에서 `.env.example`을 복사해 `.env`를 만드세요. 이미 `.env`가 있으면 이 단계는 건너뛰세요.
+V1을 끝내지 못했다면 제출 후 제공된 기준 답안에서 시작하세요.
 
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
+TODO를 완성한 뒤 `python run_v2.py`를 실행하세요.
 
-`.env`를 열고 등호 뒤에 발급받은 키를 입력한 뒤 저장하세요.
+## 구현 기준
 
-```dotenv
-OPENAI_API_KEY=발급받은_API_키
-```
+**Q1**　PDF를 한 페이지씩 읽고 검색할 단위인 청크로 나누세요. 각 청크에 파일명(`source`), 1부터 시작하는 페이지 번호(`page`), 고유 ID(`chunk_id`)를 기록하고 Chroma와 BM25에 같은 청크를 등록하세요.
 
-V1부터 V4까지 같은 `.env`를 사용합니다. 새 터미널에서는 가상환경만 다시 활성화하세요. 기존 환경변수와 값이 다르면 환경변수를 우선 사용합니다. 실제 키는 `.env.example`에 적지 마세요.
+**Q2**　두 검색 결과를 `chunk_id`별로 묶으세요. 각 검색 순위를 점수로 환산한 뒤 같은 청크의 점수를 더해 높은 순으로 정렬하세요.
 
-## 초기 데이터 확인
+**Q3**　질문과 각 청크의 본문을 한 쌍으로 묶어 CPU에서 Cross-Encoder 점수를 계산하세요. 점수가 높은 순서대로 최대 `limit`개를 선택하세요.
 
-`초기 데이터로 복원했습니다.`라는 메시지가 나오면 `data/state.json`을 열어 아래 값과 비교하세요.
+**Q4**　`bind_tools`로 V1 도구와 문서 검색 도구를 연결하고 병렬 호출을 끄세요. 도구를 실행한 뒤 모델에 결과를 전달하세요. 문서를 검색했다면 답변 초안을 검증하고, 그 외에는 최종 답변으로 종료하세요.
 
-| 구분 | 내용 |
-|---|---|
-| 회사 | `COMP-001` 가상 교육 스타트업, 가용 예산 3,000,000원 |
-| 업무 | `TASK-001` 고객 인터뷰(MEDIUM, TODO) 한 건 |
+**Q5**　검색 근거가 부족하면 새 검색어로 한 번만 더 검색하세요. 검색어가 같거나 두 번째 검색도 실패하면 중단하세요. 답변의 내용과 출처를 검사하고, 오류가 있으면 기존 검색 결과만으로 한 번 수정하세요. 다시 검증에 실패하면 `unverified`로 종료하세요.
 
-업무 우선순위는 `LOW`, `MEDIUM`, `HIGH`입니다. 예상 잔액을 계산해도 실제 예산은 줄어들지 않습니다.
-
-`data/initial.json`은 원본입니다. 작업 중에는 `data/state.json`을 읽고, 이 파일이 없을 때만 원본을 읽습니다. **`python storage.py`를 다시 실행하면 변경한 내용이 사라집니다.**
-
-두 프로그램에서 동시에 저장하면 한쪽의 변경 내용을 덮어쓸 수 있습니다. V1은 한 번에 한 터미널에서만 실행하세요.
-
-## 다음 단계
-
-`tools.py`의 함수 세 개(Q2~Q4)와 `agent.py`의 그래프(Q5)를 완성한 뒤 `python main.py`를 실행하세요. 그전에는 `NotImplementedError`가 발생할 수 있습니다. `main.py`, `storage.py`, `data/initial.json`은 수정하지 마세요.
-
-성공하면 `ok=True`와 `data`를 반환하세요. 실패하면 `ok=False`로 설정하고 `error`에 오류 코드와 메시지를 넣으세요.
-
-`EVALUATION.md`의 사례를 확인한 뒤 `v1` 브랜치에서 PR을 제출하세요.
+`EVALUATION.md`의 사례를 확인한 뒤 `v2` 브랜치에서 PR을 제출하세요.
