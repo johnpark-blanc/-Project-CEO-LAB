@@ -1,0 +1,18 @@
+{
+  "companies": [
+    {
+      "id": "COMP-001",
+      "name": "가상 교육 스타트업",
+      "available_budget": 3000000
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "company_id": "COMP-001",
+      "title": "고객 인터뷰",
+      "status": "TODO",
+      "priority": "MEDIUM"
+    }
+  ]
+}

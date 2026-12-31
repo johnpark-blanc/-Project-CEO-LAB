@@ -1,0 +1,38 @@
+{
+  "event": "경쟁사가 먼저 출시했다. 가상 예산 300만 원에서 250만 원 시장조사와 소규모 고객 인터뷰 중 무엇을 할지 결정해 달라.",
+  "roles": [
+    {
+      "name": "시장 담당",
+      "brief": "시장 가이드에서 빠른 검증 방법과 제출할 정보를 확인하세요.",
+      "tools": [
+        "search_documents"
+      ]
+    },
+    {
+      "name": "재무 담당",
+      "brief": "COMP-001의 가용 예산, 예상 잔액과 축소안 검토 기준을 확인하세요.",
+      "tools": [
+        "get_company_budget",
+        "calculate_budget",
+        "search_documents"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "pilot",
+      "label": "잠재 고객 5명 인터뷰 업무를 등록",
+      "action": "task"
+    },
+    {
+      "id": "survey",
+      "label": "가상 시장조사 비용 250만 원을 집행",
+      "action": "spend",
+      "amount": 2500000
+    }
+  ],
+  "recommended": "pilot",
+  "check": "250만 원은 가용 예산 내이고 잔액 50만 원. 정책상 소규모 안도 비교한다.",
+  "applied": "pilot은 업무 한 건 추가·예산 유지. survey는 잔액 50만 원·거래 한 건 추가.",
+  "alternative": "survey"
+}

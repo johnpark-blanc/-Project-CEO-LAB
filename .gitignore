@@ -1,6 +1,11 @@
 .env
 
 .venv/
+.vscode/
 
-_pycache_/
+__pycache__/
 *.pyc
+
+data/state.json
+
+documents/rag_agent_prompt.md
