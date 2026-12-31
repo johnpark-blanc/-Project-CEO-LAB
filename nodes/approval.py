@@ -22,8 +22,11 @@ def request_approval(state: MissionState):
     response = interrupt(message)
 
     # 수정 요청이면 저장하지 않고 선택만 바꾼 뒤, again으로 이 노드에 돌아와 다시 승인받는다.
-    if response["decision"] == "edit" :
+    if response["decision"] == "edit":
         chosen = choose_option(response.get("option_id"))  # 입력한 ID가 옵션 목록에 있는지 검사한다.
+        if chosen is None:
+            # 없는 ID면 왜 선택이 그대로인지 화면에 알려 준다. 재개할 때 한 번만 실행된다.
+            print(f"'{response.get('option_id')}'은(는) 선택할 수 없는 ID입니다. 기존 선택을 유지합니다.")
         return {"decision": "again",
                 "option_id": chosen["id"] if chosen else state["option_id"]}  # 없는 ID면 기존 선택을 유지한다.
     # approve 또는 reject는 그대로 넘겨 route_approval이 다음 노드를 고르게 한다.

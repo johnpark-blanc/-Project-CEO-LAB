@@ -2,23 +2,23 @@ import json
 
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
+from langchain_core.tools import tool
 from langgraph.runtime import Runtime
 
 from domain import SCENARIO
 from state_v3 import MissionContext, MissionState
 from tools import DOMAIN_TOOLS
-from langchain_core.tools import tool
 
 
 def build_specialists(model, search_tool):
     # TODO(Q1): 역할마다 읽기 전용 도구를 선택해 전문 Agent를 두 개 구성한다.
     # 도구 이름으로 도구를 꺼낼 수 있게 {이름 : 도구} 딕셔너리를 만든다.
-    readable = {function.__name__ : tool(function)
+    readable = {function.__name__: tool(function)
                 for function in DOMAIN_TOOLS
                 if function.__name__ != "create_task"}  # 쓰기 도구는 연결하지 않는다.
     readable[search_tool.name] = search_tool  # 문서 검색 도구는 이미 도구 객체라 그대로 넣는다.
 
-    def build(role) :
+    def build(role):
         # 역할 하나에 Agent 하나를 만든다. 역할 이름과 할 일은 시스템 프롬프트에 넣는다.
         agent = create_agent(
             model,
@@ -34,14 +34,13 @@ def build_specialists(model, search_tool):
         # Agent를 "요청 문자열 → 보고서 문자열" 함수로 감싼다.
         def report(request):
             # 요청을 사람 메시지로 넣어 Agent를 실행한다. Agent가 필요한 도구를 스스로 호출한다.
-            result = agent.invoke({"messages" : [HumanMessage(content=request)]})
+            result = agent.invoke({"messages": [HumanMessage(content=request)]})
             return result["messages"][-1].text  # 마지막 메시지가 최종 보고서다.
 
         return report
 
     # scenario_v3.json의 역할 순서대로 (시장 담당, 재무 담당) 튜플을 만든다.
     return tuple(build(role) for role in SCENARIO["roles"])
-
 
 
 def report_a(state: MissionState, runtime: Runtime[MissionContext]):

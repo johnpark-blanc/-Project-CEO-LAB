@@ -11,7 +11,7 @@ def load_preference(state: MissionState, runtime: Runtime[MissionContext]):
     # 사용자마다 다른 서랍을 쓴다. 두 번째 값이 사용자 ID라서 다른 사용자와 섞이지 않는다.
     namespace = ("v3_preferences", state["user_id"])
     # 이번에 입력한 선호가 있을 때만 저장한다. 빈 값으로 기존 선호를 덮어쓰지 않는다.
-    if state.get("preferred") :
+    if state.get("preferred"):
         runtime.store.put(namespace, "profile", {"text": state["preferred"]})
 
     # 저장된 선호를 꺼낸다. 처음 온 사용자는 None이 돌아오므로 빈 문자열로 둔다.
