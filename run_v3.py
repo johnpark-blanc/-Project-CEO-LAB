@@ -50,7 +50,9 @@ def context():
 
 def build_checkpointer():
     # TODO(Q3): InMemorySaver 인스턴스를 만들어 반환한다.
-    raise NotImplementedError('Q3 구현 필요')
+    # 승인 대기 상태를 스레드 ID별로 프로그램 메모리에 보관한다. 프로그램을 종료하면 사라진다.
+    # main()에서 한 번만 만들어 모든 명령이 같은 저장소를 쓰게 한다. 다시 만들면 대기 중인 요청을 잃는다.
+    return InMemorySaver()
 
 
 def pending(snapshot):

@@ -12,7 +12,7 @@ from langchain_core.tools import tool
 
 def build_specialists(model, search_tool):
     # TODO(Q1): 역할마다 읽기 전용 도구를 선택해 전문 Agent를 두 개 구성한다.
-    # 도구 이름으로 도구를 꺼낼 수 있게 {이름: 도구} 딕셔너리를 만든다.
+    # 도구 이름으로 도구를 꺼낼 수 있게 {이름 : 도구} 딕셔너리를 만든다.
     readable = {function.__name__ : tool(function)
                 for function in DOMAIN_TOOLS
                 if function.__name__ != "create_task"}  # 쓰기 도구는 연결하지 않는다.

@@ -17,7 +17,7 @@ def summarize(state: MissionState, runtime: Runtime[MissionContext]):
         "선택지" : SCENARIO["options"],
     }, ensure_ascii=False)  # 한글을 \uXXXX로 바꾸지 않고 그대로 넘긴다.
 
-    # 총괄 모델을 호출한다. 결과는 summary(설명)와 option_id(선택한 안)다.
+    # 총괄 모델을 호출한다. 결과는 summary(설명)와 option_id(선택한 안)이다.
     report = runtime.context["supervisor"](payload)
 
     option_id = report["option_id"]
