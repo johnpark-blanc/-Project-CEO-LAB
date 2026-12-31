@@ -20,6 +20,7 @@ def summarize(state: MissionState, runtime: Runtime[MissionContext]):
     # 총괄 모델을 호출한다. 결과는 summary(설명)와 option_id(선택한 안)이다.
     report = runtime.context["supervisor"](payload)
 
+    # 총괄이 고른 안의 ID를 꺼내 옵션 목록에 실제로 있는지 확인한다.
     option_id = report["option_id"]
     if choose_option(option_id) is None:  # 허용 목록에 없는 ID는 기본 추천안으로 바꾼다.
         option_id = SCENARIO["recommended"]

@@ -24,5 +24,5 @@ def load_preference(state: MissionState, runtime: Runtime[MissionContext]):
         "operation_id": uuid4().hex,     # 같은 미션을 두 번 저장하지 않게 하는 고유 ID
         "baseline": current_snapshot(),  # 승인 시점에 원본 데이터가 바뀌었는지 비교할 기준
         "decision": "",                  # 아직 승인·거절 전이므로 비워 둔다.
-        "result": "",
+        "result": "",                    # 저장 결과 문구도 아직 없으므로 비워 둔다.
     }

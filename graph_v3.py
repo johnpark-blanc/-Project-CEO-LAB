@@ -32,7 +32,7 @@ def build_graph(checkpointer, store):
     graph.add_conditional_edges("request_approval", route_approval, {
         "approve": "execute_approved",  # 승인하면 변경을 저장한다.
         "reject": "reject_change",  # 거절하면 저장하지 않고 끝낸다.
-        "edit": "request_approval",  # 수정한 선택은 다시 승인받는다.
+        "again": "request_approval",  # 수정한 선택은 다시 승인받는다.
     })
 
     # 저장했거나 거절했으면 그래프를 끝낸다.

@@ -33,6 +33,7 @@ def build_specialists(model, search_tool):
 
         # Agent를 "요청 문자열 → 보고서 문자열" 함수로 감싼다.
         def report(request):
+            # 요청을 사람 메시지로 넣어 Agent를 실행한다. Agent가 필요한 도구를 스스로 호출한다.
             result = agent.invoke({"messages" : [HumanMessage(content=request)]})
             return result["messages"][-1].text  # 마지막 메시지가 최종 보고서다.
 
@@ -44,12 +45,16 @@ def build_specialists(model, search_tool):
 
 
 def report_a(state: MissionState, runtime: Runtime[MissionContext]):
+    # 담당자에게 넘길 요청·상황·선호를 JSON 문자열로 만든다.
     request = json.dumps({"요청": state["request"], "상황": SCENARIO["event"],
                           "선호": state.get("preference", "")}, ensure_ascii=False)
+    # experts[0]은 build_specialists가 만든 시장 담당 함수다. 보고서를 expert_a에 저장한다.
     return {"expert_a": runtime.context["experts"][0](request)}
 
 
 def report_b(state: MissionState, runtime: Runtime[MissionContext]):
+    # report_a와 같은 요청을 만든다.
     request = json.dumps({"요청": state["request"], "상황": SCENARIO["event"],
                           "선호": state.get("preference", "")}, ensure_ascii=False)
+    # experts[1]은 재무 담당 함수다. 보고서를 expert_b에 저장한다.
     return {"expert_b": runtime.context["experts"][1](request)}
